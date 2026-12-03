@@ -1,10 +1,12 @@
 # Mokanda — Plan de développement
 
-**Version 0.2 · Mise à jour du 3 décembre 2026 · À valider avant réalisation**
+**Version 0.3 · Mise à jour du 3 décembre 2026 · À valider avant réalisation**
 
 Ce plan traduit le [cadrage multiformat](01_cadrage_initial_ocr.md) en incréments vérifiables. Chaque incrément peut être révisé après les essais. Les technologies nommées sont des candidats de qualification. Les cibles matérielles et les seuils de qualité restent à fixer sur des mesures.
 
 La version 0.2 précise les décisions de qualification et de relecture, la restitution des preuves, le retour d’expérience et l’autorisation d’usage des modèles. Elle ajoute un scénario de synchronisation à qualifier selon le pilote. Ces ajouts s’appuient sur le recueil des vingt-cinq logigrammes Sentinel Defense, notamment p. 14–30, 75–77 et 91–98.
+
+La version 0.3 précise le protocole d’évaluation à partir des travaux référencés en section 8. Les mesures portent sur les corpus du projet et les jalons gardent leur découpage.
 
 ## 1. Résultat attendu
 
@@ -145,7 +147,7 @@ Les identifiants ci-dessous servent aux spécifications de Codex et aux livraiso
 
 | Tâche | Livraison et preuve |
 | --- | --- |
-| M0.1 | Spécifier les deux parcours Courriers et Archives, les champs attendus et les cas limites. Constituer un petit jeu fictif de Word ou PDF, imprimé photographié et JSON, avec valeurs et références annotées. |
+| M0.1 | Spécifier les deux parcours Courriers et Archives, les champs attendus et les cas limites. Constituer un petit jeu fictif de Word ou PDF, imprimé photographié et JSON, avec valeurs et références annotées. Décrire par pièce le profil, le format, la langue ou l’écriture pertinente et le niveau de dégradation. Prévoir des cas où la valeur est présente, absente ou répétée à plusieurs endroits. |
 | M0.2 | Définir les contrats de source, lecture, ancres, extraction et révision. Donner un exemple lisible pour chaque support du jalon 1. |
 | M0.3 | Qualifier par documentation et essai borné les outils existants pour le parcours complet. Comparer notamment le périmètre d’Unstract avec l’assemblage Docling et OCR. Consigner ce qui peut être directement réutilisé. |
 | M0.4 | Rédiger les ADR initiaux. Choisir la forme des profils, la stratégie de stockage local, le format d’export et les deux premiers adaptateurs. |
@@ -168,7 +170,7 @@ Les identifiants ci-dessous servent aux spécifications de Codex et aux livraiso
 
 | Tâche | Livraison et preuve |
 | --- | --- |
-| M2.1 | Ajouter le second OCR, idéalement PaddleOCR selon l’essai. Remplacer le moteur dans le profil de déploiement et conserver les mêmes champs, références exploitables et export. Publier les capacités qui diffèrent. |
+| M2.1 | Ajouter le second OCR, idéalement PaddleOCR selon l’essai. Remplacer le moteur dans le profil de déploiement et conserver les mêmes champs, références exploitables et export. Publier les capacités qui diffèrent. Comparer les moteurs sur les mêmes pièces et distinguer transcription, ordre de lecture, tableaux et erreurs de provenance. Ventiler les résultats selon les dimensions présentes dans le lot. |
 | M2.2 | Installer à partir d’artefacts archivés sur machine propre, traiter hors ligne et interdire un transfert non autorisé dans le scénario de test. |
 | M2.3 | Ajouter l’état du lot et les reprises. Interrompre un traitement, le relancer et démontrer l’absence de doublons et de résultats partiels visibles. |
 | M2.4 | Qualifier un lecteur sur GPU et mesurer le CPU et le GPU séparément. Documenter versions, latences, mémoire et coût de correction. |
@@ -182,7 +184,7 @@ Les identifiants ci-dessous servent aux spécifications de Codex et aux livraiso
 | Tâche | Livraison et preuve |
 | --- | --- |
 | M3.1 | Lire tableaux complexes et photos avec le traitement adapté. Conserver les annexes non lues et signaler leur statut. |
-| M3.2 | Ajouter deux parcours audio comparables et des ancres temporelles. La vue ouvre le segment qui justifie un champ. |
+| M3.2 | Ajouter deux parcours audio comparables et des ancres temporelles. La vue ouvre le segment qui justifie un champ. Si le pilote comporte des échanges en plusieurs langues, annoter les passages alternés et publier les résultats séparément pour les enregistrements à une langue et les échanges multilingues. Relever les erreurs sur les noms et chiffres. |
 | M3.3 | Ajouter une extraction narrative avec références. Comparer règles, lecture suivie d’extraction et multimodal en une passe sur les mêmes pièces. |
 | M3.4 | Permettre l’import et l’export de référentiels privés, alias et exemples corrigés. Démontrer leur effet mesurable et le retour aux réglages antérieurs. Fournir un bilan des erreurs récurrentes par cause et documenter le choix entre référentiel, segmentation, changement de lecteur ou entraînement. |
 | M3.5 | Exporter en CSV lorsque pertinent et garder une référence stable vers la révision et le résultat détaillé. |
@@ -196,7 +198,7 @@ Les identifiants ci-dessous servent aux spécifications de Codex et aux livraiso
 | M4.1 | Intégrer le parcours manuscrit et préparer un corpus fictif ou approuvé. Versionner partitions et annotations avant la première comparaison. |
 | M4.2 | Intégrer une recette Kraken. L’utilisateur lance une adaptation, consulte les ressources et obtient un manifeste. Tester une annulation ou un échec. |
 | M4.3 | Comparer la base et la version adaptée, approuver ou refuser la promotion, puis revenir à la version antérieure sur un lot contrôlé. Tester qu’un modèle approuvé pour un profil, une langue et un type d’entrée ne peut être retenu automatiquement hors de ce périmètre. |
-| M4.4 | Réutiliser le parcours d’adaptation pour une seconde tâche, audio ou OCR imprimé selon les données disponibles. Documenter ce qui se partage et ce qui reste propre à la recette. |
+| M4.4 | Réutiliser le parcours d’adaptation pour une seconde tâche, audio ou OCR imprimé selon les données disponibles. Documenter ce qui se partage et ce qui reste propre à la recette. Si un modèle compatible est retenu, essayer une adaptation légère de type LoRA. Conserver séparément le modèle parent et l’adaptateur, puis mesurer qualité, provenance et coût sur le même lot de test que la base. |
 
 **Sortie** — Démonstration du cycle complet sur données autorisées, avec une comparaison indépendante et preuve de retour arrière.
 
@@ -221,12 +223,19 @@ Les identifiants ci-dessous servent aux spécifications de Codex et aux livraiso
 | --- | --- |
 | Lecture et transcription | CER ou WER lorsque pertinent, fidélité des chiffres et noms, ordre de lecture, tableaux ou segmentation selon le type. |
 | Extraction | Valeurs exactes, absentes, erronées, inventées ou contradictoires. Résultats par champ et jeu annoté. |
-| Provenance | Part des champs exacts avec preuve vérifiable. Une valeur exacte avec une mauvaise preuve échoue au contrôle de provenance. |
+| Provenance | Sur les champs attendus annotés, mesurer la part des valeurs exactes et la part des valeurs à la fois exactes et appuyées par une preuve correcte. Compter une valeur exacte associée au mauvais passage comme un échec de provenance. Compter séparément les propositions sur des champs absents. |
 | Usage | Temps de mise en place d’un profil, temps de correction et de validation, comparaison avec une saisie manuelle de qualité finale comparable. |
 | Matériel | Latence et débit sur les lots de référence, pic RAM et VRAM, taille des artefacts, démarrage hors ligne et reprise après interruption. |
 | Souveraineté | Réinstallation depuis des artefacts archivés, absence de transfert externe sur le scénario imposé, licences documentées et remplacement du moteur reproduit. |
 
 Les tests unitaires couvrent schémas, règles, erreurs et références. Les tests d’intégration exercent les adaptateurs réels et leurs versions. Les tests de bout en bout empruntent la commande ou la vue de référence sur les deux profils fictifs. Les comparaisons entre modèles utilisent un lot figé et des ressources décrites. Mesurer une ligne de base avant de proposer les seuils de qualité ou de temps. Les premiers contrôles bloquants sont fonctionnels, notamment intégrité des originaux, traçabilité, validation humaine et absence de transfert non autorisé.
+
+### Références d’évaluation et règles de comparaison
+
+- **Champs et localisation.** Pour chaque cas annoté, fixer le niveau de précision attendu de la preuve. Une page entière peut suffire pour certains profils, tandis qu’un bordereau peut exiger une cellule ou une zone. Indiquer séparément la mesure de la valeur et celle du couple valeur–preuve. [DocILE](https://arxiv.org/abs/2302.05658)
+- **Lecture de documents.** Comparer les moteurs sur les mêmes pièces, avec les mêmes annotations et des réglages consignés. Rapporter séparément texte, ordre de lecture et structure des tableaux sur les sous-lots pertinents. Relier les écarts au coût de correction observé. [OmniDocBench](https://arxiv.org/abs/2412.07626) · [PureDocBench](https://arxiv.org/abs/2605.07492)
+- **Langues et écritures.** Publier les effectifs et les résultats par profil, langue ou écriture et qualité de source lorsque l’annotation le permet. Pour l’audio, indiquer si le lot porte sur un accent, une langue ou une alternance entre langues. Les corpus publiés inspirent le protocole. Les résultats d’un pilote reposent sur ses propres jeux autorisés. [GlotOCR Bench](https://arxiv.org/abs/2604.12978) · [AfriSpeech-MultiBench](https://arxiv.org/abs/2511.14255) · [AfriSwitch](https://arxiv.org/abs/2608.26434)
+- **Adaptation privée.** Comparer le modèle adapté au modèle de base sur des pièces réservées. Conserver les écarts par sous-lot, le matériel, les ressources d’entraînement et les versions utilisées. Le premier parcours d’adaptation reste celui de Kraken. [LoRA](https://arxiv.org/abs/2106.09685)
 
 ## 9. Mode de livraison et entretien du plan
 
