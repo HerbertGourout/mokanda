@@ -1,14 +1,6 @@
 # Mokanda — Plan de développement
 
-**Version 0.5 · Mise à jour du 3 décembre 2026 · À valider avant réalisation**
-
-Ce plan traduit le [cadrage multiformat](01_cadrage_initial_ocr.md) en étapes dont on peut vérifier le résultat. Le plan évolue après les essais. Les outils cités seront comparés avant d’être retenus. Les cibles matérielles et les seuils de qualité restent à fixer sur des mesures.
-
-La version 0.2 précise les décisions à l’import et à la relecture, la restitution des preuves, le retour d’expérience et l’autorisation d’usage des modèles. Elle ajoute un scénario de synchronisation à tester si le pilote en a besoin. Ces ajouts s’appuient sur le recueil des vingt-cinq logigrammes Sentinel Defense, notamment p. 14–30, 75–77 et 91–98.
-
-La version 0.3 précise le protocole d’évaluation à partir des travaux référencés en section 8. Les mesures portent sur les corpus du projet et les jalons gardent leur découpage.
-
-La version 0.4 ajoute un parcours d’arrivée dans le projet, un exemple de bout en bout et un mode de contribution ouvert à de nouveaux développeurs. Les jalons M0 à M5 et leurs critères de sortie servent toujours de référence.
+Ce plan décrit les étapes de développement de Mokanda, les résultats attendus et les vérifications à effectuer avant de passer au jalon suivant. Il s’appuie sur le [cadrage multiformat](01_cadrage_initial_ocr.md). Les outils cités seront comparés avant d’être retenus. Les besoins matériels et les seuils de qualité seront définis à partir des essais.
 
 ## 0. Prendre en main le projet
 
@@ -32,7 +24,7 @@ Mokanda permet à une organisation de configurer puis d’exploiter une chaîne 
 3. Une organisation adapte un modèle sur un corpus privé, compare les résultats, approuve une version et peut réactiver la précédente.
 4. Une deuxième équipe, idéalement dans un contexte linguistique ou institutionnel différent, reprend la chaîne et documente les adaptations nécessaires.
 
-Les profils fictifs **Courriers** et **Archives** constituent le premier test. Le Congo est proposé comme premier terrain d’essai si des partenaires et des corpus autorisés sont disponibles. Sentinel Defense sert d’illustration pour la variété des pièces et les parcours de vérification. Ses objets métier relèvent du profil ou de l’application qui l’intégrerait.
+Les profils fictifs **Courriers** et **Archives** constituent le premier test. Le Congo est proposé comme premier terrain d’essai si des partenaires et des corpus autorisés sont disponibles. Le recueil des vingt-cinq logigrammes Sentinel Defense (p. 14–30, 75–77 et 91–98) sert de référence pour la variété des pièces, les décisions à l’import, la relecture et le suivi des modèles. Ses objets métier relèvent du profil ou de l’application qui l’intégrerait.
 
 ### Termes utiles
 
