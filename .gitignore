@@ -1,0 +1,22 @@
+# Documents et données : jamais dans git
+dossierprojet/
+donnees/
+*.pdf
+.env
+.env.*
+.aws/
+
+# Claude Code : réglages personnels
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/

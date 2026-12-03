@@ -1,0 +1,252 @@
+# Mokanda — Plan de développement
+
+**Version 0.2 · Mise à jour du 3 décembre 2026 · À valider avant réalisation**
+
+Ce plan traduit le [cadrage multiformat](01_cadrage_initial_ocr.md) en incréments vérifiables. Chaque incrément peut être révisé après les essais. Les technologies nommées sont des candidats de qualification. Les cibles matérielles et les seuils de qualité restent à fixer sur des mesures.
+
+La version 0.2 précise les décisions de qualification et de relecture, la restitution des preuves, le retour d’expérience et l’autorisation d’usage des modèles. Elle ajoute un scénario de synchronisation à qualifier selon le pilote. Ces ajouts s’appuient sur le recueil des vingt-cinq logigrammes Sentinel Defense, notamment p. 14–30, 75–77 et 91–98.
+
+## 1. Résultat attendu
+
+Mokanda permet à une organisation de configurer puis d’exploiter une chaîne de lecture et d’extraction sur des documents numériques, des scans, des formulaires, des manuscrits, de l’audio et des données structurées. Elle peut vérifier chaque proposition dans son original, corriger les résultats, changer de moteur et adapter un modèle avec des données qu’elle contrôle.
+
+**Quatre preuves déterminent la réussite du programme.**
+
+1. Deux projets réutilisent la même chaîne par configuration et produisent un premier export vérifiable.
+2. Un opérateur installe cette chaîne hors ligne, l’exécute sur CPU et remplace au moins un lecteur sans modifier le profil métier.
+3. Une organisation adapte un modèle sur un corpus privé, compare les résultats, approuve une version et peut réactiver la précédente.
+4. Une deuxième équipe, idéalement dans un contexte linguistique ou institutionnel différent, reprend la chaîne et documente les adaptations nécessaires.
+
+Les profils fictifs **Courriers** et **Archives** constituent le premier test. Le Congo est proposé comme premier contexte de qualification si des partenaires et des corpus autorisés sont disponibles. Sentinel Defense sert d’illustration pour la variété des pièces et les parcours de vérification. Ses objets métier relèvent du profil ou de l’application qui l’intégrerait.
+
+## 2. Parcours produit et livrables
+
+| Fonction | Résultat observable |
+| --- | --- |
+| Import et qualification | Original intact, identifiant stable, format détecté, inventaire du lot et décision motivée pour chaque pièce. Une pièce acceptée peut suivre la chaîne. Une pièce à compléter, isolée pour examen ou rejetée reste visible dans le bilan. |
+| Lecture | Texte, structure, cellules, intervalles audio ou champs natifs. Chaque élément indique son origine et la précision de la référence. |
+| Extraction | Champs configurables, valeur source, valeur normalisée éventuelle, propositions concurrentes et éléments à vérifier. |
+| Relecture | File de relecture avec motif et champs prioritaires. Original et résultat consultables ensemble. Le relecteur peut valider, renvoyer en correction ou rejeter. Chaque décision garde l’auteur, la date, la révision concernée et le motif selon le profil. |
+| Validation et export | Version identifiée, validation humaine et export JSON accompagné des références. CSV en complément pour les usages tabulaires. L’officialisation institutionnelle relève de l’application hôte. |
+| Évaluation | Comparaison reproductible de lecteurs, extracteurs, profils et équipements sur des cas annotés. |
+| Personnalisation | Édition de profil, référentiels privés, corpus annotés, recettes d’adaptation, comparaison, approbation et retour à une version antérieure. |
+
+La commande locale et la vue de relecture sont des points d’entrée de référence. Une API ou une application hôte peut reprendre les mêmes contrats après qualification de la chaîne locale.
+
+## 3. Architecture proposée
+
+### 3.1 Responsabilités
+
+| Composant | Responsabilité et frontière |
+| --- | --- |
+| **Cœur Python** | Orchestration de lots, qualification, contrats, application des profils, événements, lecture des résultats, correction et export. Il dépend des interfaces communes. |
+| **Adaptateurs** | Encapsuler le lecteur, l’extracteur ou le transcripteur existant. Déclarer formats, langues, ressources, capacités, granularité des ancres et mode d’installation. Exposer les erreurs propres au moteur dans une forme commune. |
+| **Profil métier** | Déclarer champs, libellés, règles, normalisations, référentiels, priorités de relecture et exports. Valider le fichier avant de traiter un lot et indiquer les erreurs à leur emplacement. |
+| **Profil de déploiement** | Fixer les moteurs admissibles, leur version, les ressources, les destinations réseau autorisées et le repli. Associer une exécution à la version de ce profil. |
+| **Espace de projet** | Gérer originaux, dérivés, résultats, annotations et modèles privés suivant les droits et la durée de conservation applicables. |
+| **Exécution et présentation** | Une commande, une vue de relecture et des workers consomment les mêmes contrats. L’orchestration peut évoluer du poste unique vers plusieurs serveurs. |
+
+Le format déclaratif sera choisi par ADR. Un premier profil doit pouvoir exprimer les champs requis, les alias, les types, les règles de normalisation et les formats d’export. Les adaptateurs et les règles spécialisées restent développés côté code. Les profils chargés en production sont validés et versionnés.
+
+**Substitution.** Un changement de moteur conserve le profil métier et la forme de sortie. Si une capacité disparaît, par exemple la géométrie des cellules, la sortie et la vue indiquent cette perte. Une page incompatible avec le moteur préféré peut être confiée à un moteur autorisé par le profil de déploiement. Chaque décision est enregistrée avec son motif.
+
+### 3.2 Contrats et invariants
+
+| Contrat | Informations minimales |
+| --- | --- |
+| **Source** | Identifiant stable, empreinte du contenu, type détecté, référence à l’original, métadonnées et état d’import. |
+| **Décision de qualification** | Source et version examinées, décision, motif, date et acteur ou règle appliquée. Une pièce de remplacement garde un lien vers la précédente. L’urgence et la classification peuvent être configurées si le projet les utilise. |
+| **Ancre** | Identifiant de source, type et granularité. Page et zone, paragraphe, cellule, intervalle audio ou chemin d’un champ. Définir les unités, l’origine des coordonnées et leur transformation vers l’original. |
+| **Résultat de lecture** | Blocs ou segments, ancres, moteur, modèle et versions, paramètres utiles, avertissements et éléments non lus. |
+| **Proposition d’extraction** | Champ, valeur brute et normalisée, références, statut, motif d’incertitude si disponible, et autres propositions en cas de contradiction. |
+| **Révision** | Résultat de départ, changements, auteur, horodatage, statut de validation et version exportée. |
+| **Exécution** | Identifiant de lot, versions de profils, moteurs et modèles, tentatives, états par pièce, erreurs et bilan. |
+| **Manifeste de modèle** | Modèle parent, version ou empreinte, licence, recette, référence au corpus privé, résultats comparatifs, décision de promotion et périmètre approuvé par profil, langue, type d’entrée et environnement. |
+
+Les sorties distinguent valeur absente, valeur incertaine, valeur contradictoire et erreur de traitement. Un LLM doit référencer des éléments réellement disponibles dans la lecture, ou signaler l’absence de preuve. Une confiance brute issue d’un moteur ne sert pas directement à comparer deux moteurs. Le profil peut imposer la relecture d’un champ critique même si le score est élevé. Une preuve absente ou une contradiction déclenche une tâche de relecture avec son motif. Les ancres moins précises restent utilisables au niveau effectivement disponible.
+
+**Reprise.** Une tentative écrit son résultat de façon à rendre visibles uniquement les sorties complètes. Le rejeu d’une tâche interrompue réutilise les résultats complets et conformes aux versions attendues. Un retraitement volontaire crée une nouvelle exécution. La validation humaine et l’export pointent vers une révision précise.
+
+### 3.3 Niveaux de calcul
+
+| Déploiement | Exécution prévue | Preuve de qualification |
+| --- | --- | --- |
+| **Poste CPU hors ligne** | Lecture native, OCR imprimé, règles déclaratives, relecture et export. Audio léger en option après mesure. | Installation depuis des artefacts archivés, traitement sans réseau, mesure du temps et de la mémoire, reprise d’un lot interrompu. |
+| **Poste ou serveur GPU** | OCR complexe, audio, LLM local, et adaptation d’un modèle existant selon compatibilité. | Même profil et mêmes contrats sur CPU et GPU. Mesure du gain et du coût, comportement en cas de mémoire insuffisante et références visibles dans la même vue. |
+| **Serveur de grande capacité ou multi-GPU** | Exécution de lots en parallèle, traitement multi-projets, comparaison de modèles et entraînements plus importants. Prioriser la répartition des lots. Distribuer un modèle sur plusieurs GPU lorsque son besoin est démontré. | Charge mesurée, séparation des projets, quotas, annulation et reprise, exercice de restauration. |
+
+Le profil de déploiement décide si une pièce peut quitter son poste. Aucun changement de moteur ou de destination ne doit transférer une source vers une infrastructure hors du périmètre autorisé. Vérifier le hors ligne sur les programmes enfants et les moteurs natifs en plus du code Python.
+
+## 4. Catalogue de qualification
+
+Les alternatives peuvent différer par leur couverture ou leur coût. Une alternative supportée a été essayée avec le même profil, le même export et les mêmes contrôles de provenance. Un candidat de laboratoire reste identifié comme tel.
+
+| Tâche | Référence proposée | Alternative ou comparateur |
+| --- | --- | --- |
+| Word et PDF numériques | Docling avec services distants désactivés | Unstructured sur les formats qui disposent d’ancres suffisantes |
+| OCR imprimé | Tesseract sur CPU | PaddleOCR et docTR, selon ressources et précision des zones |
+| PDF complexes et lecture visuelle | GLM-OCR | Granite Docling v2, puis DeepSeek-OCR-2, dots.ocr, Unlimited-OCR, Marker ou MinerU selon les erreurs |
+| Tableaux et formulaires | Docling ou PaddleOCR selon support | Table Transformer associé à un lecteur, ou Surya selon la licence des poids |
+| Saisies structurées | JSON validé par schéma | CSV avec schéma de colonnes et références aux cellules |
+| Champs réguliers | Règles déclaratives | Extraction par schéma avec modèle local pour les variantes |
+| Texte narratif | Mistral Small 3.2 local à qualifier | gpt-oss-20b sur le même texte. Qwen3.8-27B pour comparer la lecture et l’extraction en une passe |
+| Audio | Whisper large-v3-turbo avec faster-whisper | Qwen3-ASR comme famille indépendante. Africa Whisper pour évaluer l’adaptation linguistique. Voxtral en comparaison. |
+| Alignement audio et tours de parole | Horodatage au segment du transcripteur | WhisperX pour le mot, pyannote si la séparation des locuteurs est nécessaire |
+| Manuscrits | Kraken pour la lecture et l’adaptation, eScriptorium pour l’annotation | TrOCR sur lignes segmentées, Chandra OCR 2 en comparaison sur pages entières |
+| Pièces jointes et métadonnées | Apache Tika et ExifTool selon format | Métadonnées natives du lecteur pour les formats couverts |
+| Photos sans texte et localisation ciblée | Florence-2 | Gemma 4 ou Qwen pour des descriptions. YOLO et SAM si une tâche explicite exige détection ou segmentation. |
+| PDF recherchable | OCRmyPDF comme export complémentaire | Original et résultat textuel exportés séparément si le profil accepte ce livrable |
+
+Avant promotion d’un composant, relever versions, empreintes, origine, licences du code et des poids, conditions d’accès et de redistribution, dépendances, besoins réseau, accélérateurs supportés et procédure de remplacement. Garder les modèles à conditions particulières hors d’un bundle redistribué tant que l’usage prévu n’a pas été vérifié.
+
+## 5. Personnalisation et entraînement privé
+
+### 5.1 Progression
+
+1. **Régler le profil.** Ajuster les champs, les alias, les formats, les règles, les exports ou le moteur. Montrer la différence entre les résultats avant et après réglage.
+2. **Ajouter un référentiel privé.** Importer des listes, variantes et exemples corrigés. Vérifier le comportement sur les valeurs inconnues et les homonymes. Permettre d’exporter le référentiel.
+3. **Adapter un modèle existant.** Choisir une recette adaptée à la tâche. Kraken pour la reconnaissance manuscrite, PaddleOCR pour l’imprimé, Whisper pour la parole et adaptateurs de type LoRA pour les modèles compatibles. Comparer à une base figée sur un lot indépendant.
+4. **Entraîner à plus grande échelle.** Procéder lorsque les données et le gain attendu justifient le calcul. Répartir les ensembles par document, producteur, scripteur ou locuteur selon la tâche pour réduire les fuites entre entraînement et vérification.
+
+### 5.2 Parcours à livrer
+
+| Étape | Fonction utilisateur | Critère d’acceptation |
+| --- | --- | --- |
+| **Constituer** | Choisir les corrections et originaux autorisés pour un corpus privé. | Une correction ordinaire n’entre pas automatiquement dans un corpus d’apprentissage. Les sources et droits d’usage sont traçables. Un bilan des erreurs récurrentes aide à choisir entre une correction du référentiel, un ajustement de segmentation, un autre lecteur et un entraînement. |
+| **Préparer** | Dédupliquer, vérifier les annotations, séparer entraînement, validation et test. | Un doublon ou groupe lié ne traverse pas les partitions définies. Les partitions sont versionnées avant la comparaison. |
+| **Entraîner** | Sélectionner la recette, le modèle parent et la destination de calcul autorisée. Démarrer, suivre et annuler un travail. | Le manifeste permet de retrouver les versions, paramètres et jeux. Les données restent dans le périmètre autorisé. |
+| **Comparer** | Afficher gains, régressions et coût, par sous-ensemble pertinent. | La ligne de base et le modèle adapté utilisent le même test indépendant. Un échec de provenance est visible même si le champ est exact. |
+| **Promouvoir** | Un responsable approuve et affecte le modèle à un profil. | L’entraînement terminé ne change aucun profil actif avant approbation. Le modèle est sélectionnable uniquement dans son périmètre approuvé. Les résultats passés restent liés à leurs versions. |
+| **Revenir** | Réactiver une version antérieure et exporter corpus autorisé, annotations et configuration. | Le profil revient à l’ancienne version sur un lot de vérification sans perdre l’historique. |
+
+L’espace d’entraînement sépare les jeux, poids et adaptateurs par organisation. Les journaux d’exécution évitent le contenu brut par défaut. Les données personnelles ou institutionnelles exigent des règles d’accès, de conservation, de transfert et de suppression décidées pour leur contexte. Si une donnée est retirée d’un corpus, déterminer quelles versions de modèle en dépendent et si elles doivent être retirées ou réentraînées. Une suppression de fichier ne retire pas à elle seule son influence d’un modèle déjà entraîné.
+
+## 6. Adaptation aux contextes africains
+
+Le premier partenaire et son corpus restent à identifier. On peut préparer les profils et un lot entièrement fictif pendant cette recherche.
+
+| Chantier | Travail et preuve |
+| --- | --- |
+| **Co-conception** | Faire définir les cas utiles par les opérateurs, archivistes, équipes informatiques ou partenaires académiques. Relever les formats réellement reçus et les ressources disponibles. Faire valider les usages, annotations et règles de publication par le partenaire. |
+| **Langues et écritures** | Commencer par celles que le pilote reçoit réellement. Pour un pilote congolais, mesurer le français et, s’ils figurent dans les usages, le lingala, le kituba et les alternances de langues. Ajouter d’autres langues, accents et écritures sur des données adaptées. Mesurer noms, chiffres, variantes orthographiques et erreurs par groupe de documents. |
+| **Conditions matérielles** | Inclure scans dégradés, photos de téléphone, formulaires mixtes et interruptions. Mesurer le CPU et le GPU disponibles, le temps, la mémoire et l’effort de correction. Prévoir une installation en réseau intermittent ou isolé. |
+| **Transfert d’usage** | Une deuxième équipe installe la chaîne et crée un profil. Relever le temps, les changements requis, ses besoins de formation et les dépendances qui bloquent la reprise. |
+| **Contribution et diffusion** | Publier ce qui est autorisé, notamment profils fictifs, méthodes d’annotation, agrégats, recettes et compatibilités. Les originaux et jeux privés restent chez leurs opérateurs. Envisager des contributions régionales et des livrets d’installation adaptés aux partenaires. |
+
+L’ambition est de documenter les conditions dans lesquelles un outil fonctionne pour un usage, une langue et du matériel précis. Un résultat sur un seul corpus ne permet pas de généraliser à d’autres pays. Cette approche s’inscrit dans les priorités de capacité locale et de diversité linguistique de l’Union africaine. [Stratégie continentale de l’IA](https://au.int/en/documents/20240809/continental-artificial-intelligence-strategy) · [Cadre de politique des données](https://www.au.int/en/documents/20220728/au-data-policy-framework) · [Projet AfriSpeech](https://github.com/AfriSpeech/africa-whisper)
+
+## 7. Feuille de route et tâches de réalisation
+
+Les identifiants ci-dessous servent aux spécifications de Codex et aux livraisons de Claude. Un jalon passe après démonstration et décision de l’utilisateur. Les tâches indépendantes à l’intérieur d’un jalon peuvent être revues séparément.
+
+### M0 — Préparer les décisions et les cas fictifs
+
+**Entrée** — Cadrage approuvé. Le chantier d’environnement Claude–Codex est repris séparément avant la réalisation technique.
+
+| Tâche | Livraison et preuve |
+| --- | --- |
+| M0.1 | Spécifier les deux parcours Courriers et Archives, les champs attendus et les cas limites. Constituer un petit jeu fictif de Word ou PDF, imprimé photographié et JSON, avec valeurs et références annotées. |
+| M0.2 | Définir les contrats de source, lecture, ancres, extraction et révision. Donner un exemple lisible pour chaque support du jalon 1. |
+| M0.3 | Qualifier par documentation et essai borné les outils existants pour le parcours complet. Comparer notamment le périmètre d’Unstract avec l’assemblage Docling et OCR. Consigner ce qui peut être directement réutilisé. |
+| M0.4 | Rédiger les ADR initiaux. Choisir la forme des profils, la stratégie de stockage local, le format d’export et les deux premiers adaptateurs. |
+
+**Sortie** — Spécification relue par Claude, jeu fictif accepté et décisions d’architecture validées.
+
+### M1 — Démontrer la chaîne CPU sur deux profils
+
+| Tâche | Livraison et preuve |
+| --- | --- |
+| M1.1 | Importer par commande, contrôler les formats et conserver l’original. Enregistrer la décision de qualification et son motif. Tester qu’une pièce à compléter, isolée ou rejetée ne bloque pas le lot et qu’une nouvelle version reste liée à la précédente. |
+| M1.2 | Brancher lecture native, OCR imprimé de référence et import JSON. Valider les résultats et ancres de ces trois parcours avec les mêmes contrats. |
+| M1.3 | Charger et vérifier les profils puis produire les champs par règles déclaratives. Signaler les valeurs absentes et garder les conflits. Déclarer les champs critiques et vérifier qu’une preuve absente ou une contradiction oriente la valeur vers la relecture avec son motif. |
+| M1.4 | Afficher la file de relecture, l’original et l’extraction. Tester une validation, un renvoi en correction et un rejet motivé. Exporter une révision validée en JSON et vérifier son lien vers la source. |
+| M1.5 | Ajouter Archives à partir de la chaîne Courriers par configuration et exemples. Relever le temps jusqu’au premier export. |
+
+**Sortie** — Deux profils traitent un format partagé sur CPU. Les modifications du second profil se limitent à sa configuration et à ses exemples. Une correction validée se retrouve dans l’export.
+
+### M2 — Démontrer la substitution, le hors ligne et le GPU
+
+| Tâche | Livraison et preuve |
+| --- | --- |
+| M2.1 | Ajouter le second OCR, idéalement PaddleOCR selon l’essai. Remplacer le moteur dans le profil de déploiement et conserver les mêmes champs, références exploitables et export. Publier les capacités qui diffèrent. |
+| M2.2 | Installer à partir d’artefacts archivés sur machine propre, traiter hors ligne et interdire un transfert non autorisé dans le scénario de test. |
+| M2.3 | Ajouter l’état du lot et les reprises. Interrompre un traitement, le relancer et démontrer l’absence de doublons et de résultats partiels visibles. |
+| M2.4 | Qualifier un lecteur sur GPU et mesurer le CPU et le GPU séparément. Documenter versions, latences, mémoire et coût de correction. |
+| M2.5 | Lire une pièce mixte avec des pages natives et des pages scannées. Tester les transformations d’ancres ainsi qu’un tableau simple. |
+| M2.6 | Reconstituer une décision depuis un export. Retrouver l’original et son empreinte, la proposition du moteur, les corrections, le validateur et la révision réellement exportée. |
+
+**Sortie** — Deux OCR comparés sur un même lot, installation hors ligne rejouée et profil GPU qualifié sur un équipement identifié. Le dossier de preuve permet de reconstituer une décision à partir de l’export.
+
+### M3 — Étendre formats et personnalisation sans entraînement
+
+| Tâche | Livraison et preuve |
+| --- | --- |
+| M3.1 | Lire tableaux complexes et photos avec le traitement adapté. Conserver les annexes non lues et signaler leur statut. |
+| M3.2 | Ajouter deux parcours audio comparables et des ancres temporelles. La vue ouvre le segment qui justifie un champ. |
+| M3.3 | Ajouter une extraction narrative avec références. Comparer règles, lecture suivie d’extraction et multimodal en une passe sur les mêmes pièces. |
+| M3.4 | Permettre l’import et l’export de référentiels privés, alias et exemples corrigés. Démontrer leur effet mesurable et le retour aux réglages antérieurs. Fournir un bilan des erreurs récurrentes par cause et documenter le choix entre référentiel, segmentation, changement de lecteur ou entraînement. |
+| M3.5 | Exporter en CSV lorsque pertinent et garder une référence stable vers la révision et le résultat détaillé. |
+
+**Sortie** — Les nouveaux parcours utilisent la relecture commune et documentent leur qualité et leurs replis.
+
+### M4 — Livrer une première adaptation privée
+
+| Tâche | Livraison et preuve |
+| --- | --- |
+| M4.1 | Intégrer le parcours manuscrit et préparer un corpus fictif ou approuvé. Versionner partitions et annotations avant la première comparaison. |
+| M4.2 | Intégrer une recette Kraken. L’utilisateur lance une adaptation, consulte les ressources et obtient un manifeste. Tester une annulation ou un échec. |
+| M4.3 | Comparer la base et la version adaptée, approuver ou refuser la promotion, puis revenir à la version antérieure sur un lot contrôlé. Tester qu’un modèle approuvé pour un profil, une langue et un type d’entrée ne peut être retenu automatiquement hors de ce périmètre. |
+| M4.4 | Réutiliser le parcours d’adaptation pour une seconde tâche, audio ou OCR imprimé selon les données disponibles. Documenter ce qui se partage et ce qui reste propre à la recette. |
+
+**Sortie** — Démonstration du cycle complet sur données autorisées, avec une comparaison indépendante et preuve de retour arrière.
+
+### M5 — Qualifier les gros serveurs et un pilote
+
+| Tâche | Livraison et preuve |
+| --- | --- |
+| M5.1 | Exécuter des lots en parallèle avec suivi, limites de ressources et workers distincts pour traitement et entraînement. Tester charge, indisponibilité d’un worker et reprise. |
+| M5.2 | Qualifier la séparation de deux projets et leurs droits sur les sources, annotations et modèles. Tester la restauration depuis sauvegarde et la portabilité des exports. |
+| M5.3 | Rejouer le test de performance sur un serveur identifié. Ajouter l’inférence distribuée ou l’entraînement multi-GPU si les mesures justifient cette complexité. |
+| M5.4 | Mener un pilote avec une équipe locale. Mesurer le temps réel de correction et les écarts par langue et format. Faire reprendre le socle par une seconde équipe lorsque disponible. |
+| M5.5 | Préparer une livraison réinstallable avec inventaire des artefacts et licences, documentation d’exploitation, profils fictifs et résultats publiables. |
+| M5.6 | Si le pilote le demande, synchroniser pièces et corrections après reconnexion avec vérification d’intégrité et accusé de réception. Tester un renvoi après interruption et deux corrections concurrentes. Garder les deux révisions pour arbitrage. |
+| M5.7 | Si le pilote le demande, éprouver l’escalade vers un second relecteur et restituer ses décisions. L’application hôte fournit les habilitations institutionnelles et les règles de diffusion. |
+| M5.8 | Suivre les modèles en service. Déclencher une réévaluation après un changement important ou une dégradation observée. Tester la suspension ou le retrait d’une version et la réactivation d’un modèle autorisé. |
+
+**Sortie** — L’équipe partenaire peut exploiter et reprendre la chaîne adaptée à ses contraintes. Les limites et les parcours encore expérimentaux figurent dans le bilan.
+
+## 8. Vérification et décision de livraison
+
+| Axe | Mesure et preuve |
+| --- | --- |
+| Lecture et transcription | CER ou WER lorsque pertinent, fidélité des chiffres et noms, ordre de lecture, tableaux ou segmentation selon le type. |
+| Extraction | Valeurs exactes, absentes, erronées, inventées ou contradictoires. Résultats par champ et jeu annoté. |
+| Provenance | Part des champs exacts avec preuve vérifiable. Une valeur exacte avec une mauvaise preuve échoue au contrôle de provenance. |
+| Usage | Temps de mise en place d’un profil, temps de correction et de validation, comparaison avec une saisie manuelle de qualité finale comparable. |
+| Matériel | Latence et débit sur les lots de référence, pic RAM et VRAM, taille des artefacts, démarrage hors ligne et reprise après interruption. |
+| Souveraineté | Réinstallation depuis des artefacts archivés, absence de transfert externe sur le scénario imposé, licences documentées et remplacement du moteur reproduit. |
+
+Les tests unitaires couvrent schémas, règles, erreurs et références. Les tests d’intégration exercent les adaptateurs réels et leurs versions. Les tests de bout en bout empruntent la commande ou la vue de référence sur les deux profils fictifs. Les comparaisons entre modèles utilisent un lot figé et des ressources décrites. Mesurer une ligne de base avant de proposer les seuils de qualité ou de temps. Les premiers contrôles bloquants sont fonctionnels, notamment intégrité des originaux, traçabilité, validation humaine et absence de transfert non autorisé.
+
+## 9. Mode de livraison et entretien du plan
+
+- **Codex** rédige la spécification de l’incrément, les contrats concernés, les critères numérotés et leurs preuves. Il reproduit les contrôles et rend un avis sur la révision examinée.
+- **Claude** relit la spécification avant réalisation, relève les ambiguïtés et livre le code, les tests et la documentation technique. Sa livraison contient la révision, le tableau des preuves par critère, les commandes réellement exécutées, leurs résultats et les écarts.
+- **L’utilisateur** valide les décisions structurantes, arbitre les désaccords et autorise la fusion. L’avis Codex consigné accompagne la PR ou la livraison locale.
+- **À chaque jalon**, mettre à jour les décisions, mesures, dépendances, risques et tâches suivantes. Une modification de contrat ou de périmètre structurant passe par un ADR et un arbitrage.
+
+Une livraison est prête lorsque les critères sont démontrés, les contrôles applicables sont passés, les risques bloquants sont résolus et la révision examinée est identifiée. Une preuve absente reste explicite. Aucune revue technique ne rend automatiquement officielle une sortie métier ou un nouveau modèle.
+
+## 10. Décisions et risques à suivre
+
+| Sujet | Déclencheur et arbitrage |
+| --- | --- |
+| Configurations et compatibilité | Avant M1, choisir le format déclaratif, les règles de versionnement et le niveau de stabilité des contrats. |
+| Ressources disponibles | Au démarrage, relever CPU, RAM et GPU accessibles. Ajuster les essais de modèles aux ressources réellement disponibles. |
+| Données et droits | Avant chaque pilote ou entraînement réel, identifier l’opérateur autorisé, les droits d’usage, de transfert, de conservation et de publication. |
+| Licences et réseau | Avant promotion ou redistribution, vérifier séparément code, poids et modèles dérivés. Les services tiers et les fichiers temporaires entrent dans la vérification hors ligne. |
+| Qualité linguistique | Relever erreurs sur langues et contextes d’usage avant de choisir un outil. Conserver la possibilité de corriger et de requalifier le profil. |
+| Périmètre du développement | Mesurer ce qu’apportent les outils existants. Un adaptateur ou une fonction commune se justifie par un besoin démontré dans le parcours ou par la réutilisation entre projets. |
+| Dépôt et environnement | Forge déclarée par l’utilisateur, [HerbertGourout/mokanda](https://github.com/HerbertGourout/mokanda). Raccordement du dépôt local, permissions, hooks et CI à traiter dans le chantier Claude–Codex, avec validation dédiée. |
+
+**Première décision proposée** — Valider l’ordre M0 à M5 et les preuves de sortie, puis préparer les spécifications de M0. L’installation de l’environnement d’équipe fait l’objet de son propre jalon et de sa propre validation.
