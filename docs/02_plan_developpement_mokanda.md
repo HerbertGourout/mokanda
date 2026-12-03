@@ -1,12 +1,25 @@
 # Mokanda — Plan de développement
 
-**Version 0.3 · Mise à jour du 3 décembre 2026 · À valider avant réalisation**
+**Version 0.4 · Mise à jour du 3 décembre 2026 · À valider avant réalisation**
 
 Ce plan traduit le [cadrage multiformat](01_cadrage_initial_ocr.md) en incréments vérifiables. Chaque incrément peut être révisé après les essais. Les technologies nommées sont des candidats de qualification. Les cibles matérielles et les seuils de qualité restent à fixer sur des mesures.
 
 La version 0.2 précise les décisions de qualification et de relecture, la restitution des preuves, le retour d’expérience et l’autorisation d’usage des modèles. Elle ajoute un scénario de synchronisation à qualifier selon le pilote. Ces ajouts s’appuient sur le recueil des vingt-cinq logigrammes Sentinel Defense, notamment p. 14–30, 75–77 et 91–98.
 
 La version 0.3 précise le protocole d’évaluation à partir des travaux référencés en section 8. Les mesures portent sur les corpus du projet et les jalons gardent leur découpage.
+
+La version 0.4 ajoute un parcours d’arrivée dans le projet, un exemple de bout en bout et un mode de contribution ouvert à de nouveaux développeurs. Les jalons M0 à M5 et leurs critères de sortie servent toujours de référence.
+
+## 0. Prendre en main le projet
+
+| Si vous voulez… | Commencez ici |
+| --- | --- |
+| Comprendre à qui sert Mokanda et ce qu’il produit | Lire le [cadrage](01_cadrage_initial_ocr.md), puis l’exemple en section 2. |
+| Comprendre où ajouter un traitement ou un profil | Lire les responsabilités et contrats de la section 3, puis le catalogue de la section 4. |
+| Préparer votre première contribution | Choisir avec le mainteneur une tâche de la section 7, lire sa spécification si elle existe, puis suivre le parcours de contribution de la section 9. |
+| Évaluer un outil ou un modèle | Utiliser le protocole de la section 8 et joindre les mesures à la livraison. |
+
+Le dépôt est en phase de conception. Les identifiants M0 à M5 désignent des jalons, et les identifiants comme M1.2 désignent des tâches vérifiables. Les commandes d’installation, les versions compatibles et le lancement de la démonstration seront documentés dans le README lors de la mise en place de l’environnement. Une première contribution peut porter sur un exemple fictif annoté, une spécification ou une comparaison reproductible d’outils.
 
 ## 1. Résultat attendu
 
@@ -34,6 +47,16 @@ Les profils fictifs **Courriers** et **Archives** constituent le premier test. L
 | Personnalisation | Édition de profil, référentiels privés, corpus annotés, recettes d’adaptation, comparaison, approbation et retour à une version antérieure. |
 
 La commande locale et la vue de relecture sont des points d’entrée de référence. Une API ou une application hôte peut reprendre les mêmes contrats après qualification de la chaîne locale.
+
+### Exemple suivi · Un bordereau photographié
+
+1. Un service courrier importe une photo fictive avec le profil **Courriers**. Mokanda conserve l’original, détecte le format et enregistre la décision de qualification.
+2. Le profil de déploiement sélectionne un OCR disponible sur CPU. Le lecteur rend le texte et les zones qu’il a pu localiser. Le profil métier cherche la référence, la date de réception et l’objet selon ses règles.
+3. Si la date reste ambiguë, la file de relecture explique pourquoi. L’opérateur ouvre la zone source, corrige la valeur et valide la révision. L’export conserve le lien vers la preuve et l’historique de correction.
+4. Un développeur définit ensuite **Archives** avec une cote, une date et un intitulé. Il conserve le lecteur, la relecture et l’export communs. Pour comparer le moteur CPU à un autre lecteur, il change le profil de déploiement et rejoue les mêmes images annotées.
+5. Si un type d’erreur persiste, l’équipe commence par vérifier la capture, la segmentation et les règles. Une recette d’adaptation entre en jeu lorsque des corrections autorisées et un test indépendant permettent d’en mesurer l’effet.
+
+Cet exemple donne à chaque contribution un point de départ. Un nouvel OCR change l’étape de lecture. Un nouveau besoin métier se traduit d’abord par un profil. Une nouvelle recette d’apprentissage s’appuie sur les annotations sans changer la façon dont un résultat est relu et exporté.
 
 ## 3. Architecture proposée
 
@@ -245,6 +268,22 @@ Les tests unitaires couvrent schémas, règles, erreurs et références. Les tes
 - **À chaque jalon**, mettre à jour les décisions, mesures, dépendances, risques et tâches suivantes. Une modification de contrat ou de périmètre structurant passe par un ADR et un arbitrage.
 
 Une livraison est prête lorsque les critères sont démontrés, les contrôles applicables sont passés, les risques bloquants sont résolus et la révision examinée est identifiée. Une preuve absente reste explicite. Aucune revue technique ne rend automatiquement officielle une sortie métier ou un nouveau modèle.
+
+### Travailler à plusieurs
+
+Les rôles Claude et Codex décrivent l’organisation de départ. Chaque livraison identifie son auteur, son relecteur et la personne qui décide de la fusion. Un développeur humain peut préparer une spécification, réaliser une tâche ou relire une livraison selon le rôle qui lui est confié. Les mêmes exigences de preuve s’appliquent aux contributions humaines et assistées.
+
+| Étape | Ce qu’un nouveau contributeur fait | Ce que le relecteur doit retrouver |
+| --- | --- | --- |
+| **Choisir une tâche** | Lire le jalon et convenir du périmètre sur la tâche ou l’issue. Signaler les accès et données nécessaires. | Identifiant du jalon, responsable, objectif observable et dépendances. |
+| **Clarifier la spécification** | Lire ou préparer la fiche dans `docs/specs/` une fois ce répertoire mis en place. Discuter les exemples, les erreurs à traiter et les critères avant de commencer. | Entrée de démonstration, résultat attendu, cas d’échec et preuve par critère. |
+| **Réaliser** | Partir d’une branche courte. Ajouter ou modifier les exemples, tests et documents touchés dans la même livraison. Utiliser uniquement des exemples fictifs dans le dépôt. | Diff ciblé, configuration ou version des outils, possibilités de reproduire le résultat. |
+| **Soumettre et corriger** | Ouvrir une PR avec l’identifiant de la tâche, les commandes réellement exécutées, leurs résultats et les limites observées. Répondre aux remarques et signaler les corrections apportées. | Révision examinée, tableau critère → preuve, avis de revue et points encore ouverts. |
+| **Fusionner et transmettre** | Après votre accord ou celui d’un mainteneur que vous avez désigné, publier la livraison selon les règles de la forge. Mettre à jour la tâche, la documentation et les décisions concernées. | Une autre personne sait reprendre le travail depuis le dépôt et la PR. |
+
+**Choisir le bon point d’extension.** Pour ajouter un profil, fournir sa configuration, des exemples fictifs et une preuve que la chaîne commune les traite. Pour ajouter un moteur, documenter sa licence, ses capacités et ses dépendances, puis comparer ses résultats à ceux du lecteur de référence sur le même lot. Pour modifier un contrat partagé, expliquer l’effet sur les profils, les adaptateurs et les exports existants, puis soumettre l’arbitrage avant réalisation.
+
+**Répartir le travail.** Une fois les contrats validés, des contributeurs différents peuvent avancer sur des lecteurs et des profils distincts. Les changements sur un contrat commun sont discutés avec les personnes qui en dépendent. Les travaux en cours et leurs dépendances sont suivis par identifiant de tâche pour limiter les doublons.
 
 ## 10. Décisions et risques à suivre
 
