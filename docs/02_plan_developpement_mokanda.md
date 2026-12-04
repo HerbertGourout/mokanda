@@ -20,7 +20,7 @@ Mokanda permet à une organisation de configurer puis d’exploiter une chaîne 
 **Quatre preuves déterminent la réussite du programme.**
 
 1. Deux projets réutilisent la même chaîne par configuration et produisent un premier export vérifiable.
-2. Un opérateur installe cette chaîne hors ligne, l’exécute sur CPU et remplace au moins un lecteur sans modifier le profil métier.
+2. Un opérateur installe cette chaîne hors ligne, l’exécute sur CPU et remplace au moins un lecteur sans modifier le profil de traitement.
 3. Une organisation adapte un modèle sur un corpus privé, compare les résultats, approuve une version et peut réactiver la précédente.
 4. Une deuxième équipe, idéalement dans un contexte linguistique ou institutionnel différent, reprend la chaîne et documente les adaptations nécessaires.
 
@@ -28,7 +28,7 @@ Les profils fictifs **Courriers** et **Archives** constituent le premier test. L
 
 ### Termes utiles
 
-- Un **profil métier** décrit le résultat attendu. Par exemple, Courriers cherche une référence, une date et un objet. Un **profil de déploiement** indique quels outils peuvent traiter les documents, sur quelles machines et avec quels accès réseau.
+- Un **profil de traitement** regroupe les réglages propres à un usage. Il indique quels documents traiter, quelles informations rechercher, comment les vérifier et comment les présenter dans l’export. Par exemple, le profil **Courriers** demande une référence, une date de réception et un objet. Il peut préciser que la date est obligatoire et qu’elle doit être signalée au relecteur si elle manque. Un **profil de déploiement** indique quels outils peuvent traiter les documents, sur quelles machines et avec quels accès réseau.
 - Un **moteur** est l’outil qui réalise une tâche. Un **modèle** est l’élément entraîné qu’un moteur peut charger. Un **adaptateur logiciel** raccorde un outil à Mokanda. Un **adaptateur LoRA** contient des paramètres appris qui complètent un modèle existant.
 - Un **contrat** décrit les données que deux composants s’échangent. Une **ancre** indique où retrouver une information dans son original, par exemple dans une zone surlignée, une cellule ou un intervalle audio.
 - Un **corpus annoté** rassemble des documents ou des enregistrements accompagnés de résultats vérifiés. Un **lot de test réservé** contient des exemples gardés à part de l’entraînement et des réglages.
@@ -51,7 +51,7 @@ La commande locale et la vue de relecture sont des points d’entrée de référ
 ### Exemple suivi · Un bordereau photographié
 
 1. Un service courrier importe une photo fictive avec le profil **Courriers**. Mokanda conserve l’original, détecte le format et enregistre si la pièce peut être traitée ou demande une intervention.
-2. Le profil de déploiement sélectionne un OCR disponible sur CPU. Le lecteur rend le texte et les zones qu’il a pu localiser. Le profil métier cherche la référence, la date de réception et l’objet selon ses règles.
+2. Le profil de déploiement sélectionne un OCR disponible sur CPU. Le lecteur rend le texte et les zones qu’il a pu localiser. Le profil de traitement cherche la référence, la date de réception et l’objet selon ses règles.
 3. Si la date reste ambiguë, la file de relecture explique pourquoi. L’opérateur ouvre la zone source, corrige la valeur et valide la révision. L’export conserve le lien vers la preuve et l’historique de correction.
 4. Un développeur définit ensuite **Archives** avec une cote, une date et un intitulé. Il conserve le lecteur, la relecture et l’export communs. Pour comparer le moteur CPU à un autre lecteur, il change le profil de déploiement et rejoue les mêmes images annotées.
 5. Si un type d’erreur persiste, l’équipe commence par vérifier la capture, la segmentation et les règles. On envisage un entraînement complémentaire lorsque des corrections autorisées et un test indépendant permettent d’en mesurer l’effet.
@@ -66,14 +66,14 @@ Cet exemple donne à chaque contribution un point de départ. Un nouvel OCR chan
 | --- | --- |
 | **Cœur Python** | Piloter le traitement des lots, contrôler les pièces, appliquer les profils, enregistrer les étapes et gérer la correction et l’export. |
 | **Adaptateurs** | Raccorder un outil existant à Mokanda. Convertir ses résultats et ses erreurs au format commun. Indiquer ce que l’outil sait lire, sur quel matériel et avec quelle précision il permet de retrouver la source. |
-| **Profil métier** | Déclarer champs, libellés, règles, normalisations, référentiels, priorités de relecture et exports. Valider le fichier avant de traiter un lot et indiquer les erreurs à leur emplacement. |
+| **Profil de traitement** | Déclarer champs, libellés, règles, normalisations, référentiels, priorités de relecture et exports. Valider le fichier avant de traiter un lot et indiquer les erreurs à leur emplacement. |
 | **Profil de déploiement** | Fixer les moteurs admissibles, leur version, les ressources, les destinations réseau autorisées et le moteur de secours. Associer une exécution à la version de ce profil. |
 | **Espace de projet** | Gérer originaux, dérivés, résultats, annotations et modèles privés suivant les droits et la durée de conservation applicables. |
 | **Exécution et présentation** | La commande, l’écran de relecture et les processus de traitement utilisent les mêmes formats de données. Le traitement peut être réparti sur plusieurs serveurs. |
 
 Le choix du format des fichiers de profil sera consigné dans une fiche de décision d’architecture (ADR). Un premier profil doit pouvoir exprimer les champs requis, les alias, les types, les règles de normalisation et les formats d’export. Les adaptateurs et les règles spécialisées restent développés côté code. Les profils chargés en production sont validés et versionnés.
 
-**Substitution.** Un changement de moteur conserve le profil métier et la forme de sortie. Si une capacité disparaît, par exemple la géométrie des cellules, la sortie et la vue indiquent cette perte. Une page incompatible avec le moteur préféré peut être confiée à un moteur autorisé par le profil de déploiement. Chaque décision est enregistrée avec son motif.
+**Substitution.** Un changement de moteur conserve le profil de traitement et la forme de sortie. Si une capacité disparaît, par exemple la géométrie des cellules, la sortie et la vue indiquent cette perte. Une page incompatible avec le moteur préféré peut être confiée à un moteur autorisé par le profil de déploiement. Chaque décision est enregistrée avec son motif.
 
 ### 3.2 Données échangées et règles à respecter
 
@@ -110,7 +110,11 @@ Les alternatives peuvent différer par leur couverture ou leur coût. Une altern
 | --- | --- | --- |
 | Word et PDF numériques | Docling avec services distants désactivés | Unstructured sur les formats qui disposent d’ancres suffisantes |
 | OCR imprimé | Tesseract sur CPU | PaddleOCR et docTR, selon ressources et précision des zones |
-| PDF complexes et lecture visuelle | GLM-OCR | Granite Docling v2, puis DeepSeek-OCR-2, dots.ocr, Unlimited-OCR, Marker ou MinerU selon les erreurs |
+| PDF complexes et lecture visuelle | [GLM-OCR](https://huggingface.co/zai-org/GLM-OCR) et [Granite Docling v2](https://huggingface.co/ibm-granite/granite-docling-v2-2b) | Ajouter [PaddleOCR-VL-1.6](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6) pour les formulaires photographiés et les tableaux, avec son pipeline complet, puis le comparer à PaddleOCR classique. Garder [olmOCR-2-7B](https://huggingface.co/allenai/olmOCR-2-7B-1025) comme comparateur sur serveur. DeepSeek-OCR-2, dots.ocr, Unlimited-OCR, Marker et MinerU restent des options selon les erreurs observées. |
+| Repérage dans une page scannée | Coordonnées retournées par les moteurs OCR de référence | Essayer [LightOnOCR-2-1B-bbox](https://huggingface.co/lightonai/LightOnOCR-2-1B-bbox). Sa fiche documente des coordonnées pour les images détectées. Vérifier séparément si sa sortie permet de retrouver les champs de texte et avec quelle précision. |
+| Lecture de documents en langues africaines | [Soma-1X-lite](https://huggingface.co/AminiTech/Soma-1X-lite), à essayer en priorité sur le lingala et les documents comportant du texte manuscrit, des tampons ou des signatures | Comparer avec **OvisOCR3**, **Xiaomi-OCR-0** et les lecteurs de référence sur les mêmes pièces. Tester le kituba séparément si le pilote en reçoit. |
+| Localiser les champs et lire les pages difficiles | [OvisOCR3](https://huggingface.co/ATH-MaaS/OvisOCR3) en JSON structuré pour comparer ses zones aux annotations. [Xiaomi-OCR-0](https://huggingface.co/xiaomi-research/Xiaomi-OCR-0) pour les formulaires photographiés et les tableaux | [MiniCPM-OCR-1.0](https://huggingface.co/openbmb/MiniCPM-OCR-1.0) pour les erreurs persistantes de conversion, notamment l’ordre de lecture et les tableaux. |
+| Choisir le lecteur d’une page et contrôler le texte obtenu | Règles simples pour exploiter la couche texte du PDF et orienter les pages vers un lecteur | [ocr-decision-0.8b](https://huggingface.co/davanstrien/ocr-decision-0.8b) pour signaler avant lecture la rotation, les pages blanches, le manuscrit ou les tableaux, puis signaler après lecture les ajouts, répétitions et omissions possibles. |
 | Tableaux et formulaires | Docling ou PaddleOCR selon support | Table Transformer associé à un lecteur, ou Surya selon la licence des poids |
 | Saisies structurées | JSON validé par schéma | CSV avec schéma de colonnes et références aux cellules |
 | Champs réguliers | Règles déclaratives | Extraction par schéma avec modèle local pour les variantes |
@@ -121,6 +125,8 @@ Les alternatives peuvent différer par leur couverture ou leur coût. Une altern
 | Pièces jointes et métadonnées | Apache Tika et ExifTool selon format | Métadonnées natives du lecteur pour les formats couverts |
 | Photos sans texte et localisation ciblée | Florence-2 | Gemma 4 ou Qwen pour des descriptions. YOLO et SAM si une tâche explicite exige détection ou segmentation. |
 | PDF recherchable | OCRmyPDF comme export complémentaire | Original et résultat textuel exportés séparément si le profil accepte ce livrable |
+
+**Comparateurs de laboratoire.** [OCRia-nano-1](https://huggingface.co/llamaindex/OCRia-nano-1) et [Indra OCR](https://huggingface.co/datalab-to/indra-ocr) sont des comparateurs CPU pour les mots localisés. [OXR-1.0](https://huggingface.co/SoMarkAI/OXR-1.0) sert à comparer la conversion de pages complexes. [OCRia-1](https://huggingface.co/llamaindex/OCRia-1) sert à comparer le repérage des champs. Vérifier les conditions de l’essai avant utilisation, notamment les clauses sur les produits concurrents pour OCRia. Leur inclusion dans un paquet distribué exige une vérification des droits applicables.
 
 Avant de retenir un outil, relever versions, empreintes, origine, licences du code et des poids, conditions d’accès et de redistribution, dépendances, besoins réseau, accélérateurs supportés et procédure de remplacement. Garder les modèles à conditions particulières hors d’un paquet d’installation destiné à la redistribution tant que l’usage prévu n’a pas été vérifié.
 
@@ -172,7 +178,7 @@ Les identifiants ci-dessous servent aux spécifications de Codex et aux livraiso
 | --- | --- |
 | M0.1 | Spécifier les deux parcours Courriers et Archives, les champs attendus et les cas limites. Constituer un petit jeu fictif de Word ou PDF, imprimé photographié et JSON, avec valeurs et références annotées. Décrire par pièce le profil, le format, la langue ou l’écriture pertinente et le niveau de dégradation. Prévoir des cas où la valeur est présente, absente ou répétée à plusieurs endroits. |
 | M0.2 | Définir les contrats de source, lecture, ancres, extraction et révision. Donner un exemple lisible pour chaque support du jalon 1. |
-| M0.3 | Lire la documentation et essayer les outils existants sur quelques pièces fictives, de l’import jusqu’à l’export. Comparer notamment le périmètre d’Unstract avec l’assemblage Docling et OCR. Consigner ce qui peut être directement réutilisé. |
+| M0.3 | Lire la documentation et essayer les outils existants sur quelques pièces fictives, de l’import jusqu’à l’export. Comparer notamment le périmètre d’Unstract avec l’assemblage Docling et OCR. Consigner ce qui peut être directement réutilisé. Figer la liste du premier essai avec sa date, les identifiants des modèles, les révisions des poids et les versions des moteurs. |
 | M0.4 | Rédiger les ADR initiaux. Choisir la forme des profils, la stratégie de stockage local, le format d’export et les deux premiers adaptateurs. |
 
 **Sortie** — Spécification relue par Claude, jeu fictif accepté et décisions d’architecture validées.
@@ -197,7 +203,7 @@ Les identifiants ci-dessous servent aux spécifications de Codex et aux livraiso
 | M2.2 | Installer à partir d’copies conservées des logiciels, des dépendances et des modèles sur machine propre, traiter hors ligne et interdire un transfert non autorisé dans le scénario de test. |
 | M2.3 | Ajouter l’état du lot et les reprises. Interrompre un traitement, le relancer et démontrer l’absence de doublons et de résultats partiels visibles. |
 | M2.4 | Vérifier qu’un lecteur fonctionne sur GPU. Mesurer séparément le traitement sur CPU et sur GPU. Documenter versions, latences, mémoire et coût de correction. |
-| M2.5 | Lire une pièce mixte avec des pages natives et des pages scannées. Tester les transformations d’ancres ainsi qu’un tableau simple. |
+| M2.5 | Lire une pièce mixte avec des pages natives et des pages scannées. Tester les transformations des coordonnées vers l’original ainsi qu’un tableau simple. Distinguer la décision à l’import, le choix du lecteur par page et le contrôle après lecture. Comparer les règles simples à ocr-decision-0.8b sur la couche texte d’un PDF et sur des sorties OCR contenant des ajouts, des répétitions ou des omissions totales et partielles. Les écarts signalés vont en relecture. |
 | M2.6 | Reconstituer une décision depuis un export. Retrouver l’original et son empreinte, la proposition du moteur, les corrections, le validateur et la révision réellement exportée. |
 
 **Sortie** — Deux OCR comparés sur un même lot, installation hors ligne rejouée et profil GPU essayé avec succès sur une machine dont la configuration est documentée. Le dossier de preuve permet de reconstituer une décision à partir de l’export.
@@ -256,7 +262,8 @@ Les tests unitaires couvrent schémas, règles, erreurs et références. Les tes
 ### Références d’évaluation et règles de comparaison
 
 - **Champs et localisation.** Pour chaque cas annoté, fixer le niveau de précision attendu de la preuve. Une page entière peut suffire pour certains profils, tandis qu’un bordereau peut exiger une cellule ou une zone. Indiquer séparément la mesure de la valeur et celle du couple valeur–preuve. [DocILE](https://arxiv.org/abs/2302.05658)
-- **Lecture de documents.** Comparer les moteurs sur les mêmes pièces, avec les mêmes annotations et des réglages consignés. Rapporter séparément texte, ordre de lecture et structure des tableaux sur les sous-lots pertinents. Relier les écarts au coût de correction observé. [OmniDocBench](https://arxiv.org/abs/2412.07626) · [PureDocBench](https://arxiv.org/abs/2605.07492)
+- **Lecture de documents.** Comparer les moteurs sur les mêmes pièces, avec les mêmes annotations et des réglages consignés. Pour le lot de M2, prévoir une photocopie dégradée, un bordereau photographié au téléphone, un tableau avec des chiffres ou valeurs proches et, selon le profil, des noms propres ou plusieurs langues. Utiliser Tesseract comme référence CPU. Pour chaque candidat essayé, relever le matériel, la mémoire, les champs exacts, les champs reliés à la bonne zone et le temps de correction. Indiquer quand un moteur fournit seulement un repère à la page ou aucun repère exploitable. Rapporter séparément texte, ordre de lecture et structure des tableaux sur les sous-lots pertinents. Relier les écarts au coût de correction observé. [OmniDocBench](https://arxiv.org/abs/2412.07626) · [PureDocBench](https://arxiv.org/abs/2605.07492)
+- **Premier essai des modèles de vision.** Comparer **OvisOCR3**, **Xiaomi-OCR-0** et **Soma-1X-lite** sur le même lot, avec **Tesseract** comme référence CPU et **PaddleOCR classique** comme référence pour les formulaires scannés. Inclure une même valeur répétée à plusieurs endroits pour vérifier que le lien ouvre la bonne zone. Sur les exemples en lingala, compter séparément les erreurs sur `ɛ` et `ɔ` et les erreurs sur les noms propres. Pour les modèles compacts, mesurer la faisabilité sur le poste CPU visé et consigner le temps par page, la mémoire et les différences de résultat avec l’exécution sur GPU lorsqu’elle est essayée.
 - **Langues et écritures.** Publier les effectifs et les résultats par profil, langue ou écriture et qualité de source lorsque l’annotation le permet. Pour l’audio, indiquer si le lot porte sur un accent, une langue ou une alternance entre langues. Les corpus publiés inspirent le protocole. Les résultats d’un pilote reposent sur ses propres jeux autorisés. [GlotOCR Bench](https://arxiv.org/abs/2604.12978) · [AfriSpeech-MultiBench](https://arxiv.org/abs/2511.14255) · [AfriSwitch](https://arxiv.org/abs/2608.26434)
 - **Adaptation privée.** Comparer le modèle adapté au modèle de base sur des pièces réservées. Conserver les écarts par sous-lot, le matériel, les ressources d’entraînement et les versions utilisées. Le premier parcours d’adaptation reste celui de Kraken. [LoRA](https://arxiv.org/abs/2106.09685)
 
