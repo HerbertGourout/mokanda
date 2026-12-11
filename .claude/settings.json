@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "deny": [
+      "Read(/dossierprojet/**)",
+      "Edit(/dossierprojet/**)",
+      "Read(/donnees/**)",
+      "Edit(/donnees/**)",
+      "Read(/.aws/**)",
+      "Edit(/.aws/**)",
+      "Read(**/.env)",
+      "Edit(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(**/.env.*)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "sandbox": {
+    "filesystem": {
+      "denyRead": [
+        "./dossierprojet",
+        "./donnees",
+        "./.aws",
+        "./**/.env",
+        "./**/.env.*"
+      ],
+      "denyWrite": [
+        "./dossierprojet",
+        "./donnees",
+        "./.aws",
+        "./**/.env",
+        "./**/.env.*"
+      ]
+    }
+  }
+}
