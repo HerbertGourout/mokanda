@@ -1,6 +1,6 @@
 # Mokanda — Plan de collaboration et de vérification
 
-**Statut** — Proposition à valider avant de configurer les agents et l’environnement.
+**Statut** — Plan de travail. L’état des étapes et les validations restantes figurent en section 6.
 
 Ce document explique comment préparer, réaliser, vérifier et fusionner une contribution à Mokanda. Il complète le [plan de développement](02_plan_developpement_mokanda.md). Un développeur qui rejoint le projet peut prendre en charge une tâche ou une revue avec le même protocole que les agents.
 
@@ -65,7 +65,11 @@ Mokanda est hébergé dans le [dépôt GitHub privé HerbertGourout/mokanda](htt
 
 ## 6. Étapes de mise en place et preuves
 
-Au dernier contrôle local, `main` était alignée avec sa référence locale `origin/main`. Le README contenait des modifications locales et les réglages Claude existants étaient encore non suivis. La vérification de leur comportement commence aux étapes 1 et 2.
+Les instructions communes et les réglages Claude de l’équipe sont présents dans le commit local `2373a1a`. Les contrôles 4B ont été rejoués sur ce commit. La matrice de l’essai 4A figure dans [SPEC-001](specs/001-environnement-python-et-verification.md).
+
+L’étape 2 reste ouverte pour l’isolation du shell et du réseau de Claude et pour le masquage des fichiers dans le lancement habituel de Codex. Dans la configuration actuelle de Claude, une commande Python autorisée a pu lire un fichier témoin fictif sous `donnees/`. Les refus observés sur certaines commandes et sur l’outil de lecture ne couvrent donc pas ce cas. Le profil de revue expérimental a été testé en CLI sur des fichiers fictifs. Il reste facultatif et la grille de revue ne dépend pas de son script local.
+
+Le [workflow de l’étape 5](../.github/workflows/ci.yml) a passé la validation de syntaxe et ses commandes ont été rejouées localement. La démonstration sur une demande de fusion GitHub reste à faire. Le contrôle réseau des tests du projet sera vérifié lorsqu’un parcours fonctionnel sera disponible.
 
 | Étape | Travail à valider | Preuve |
 | --- | --- | --- |

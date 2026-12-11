@@ -47,6 +47,16 @@ Chaque contrôle affiche un état : **Réussi**, **En échec**, **Requis mais in
 
 **Avant commit.** `.pre-commit-config.yaml` déclare des hooks Ruff locaux qui appellent le Ruff verrouillé. Activation : `uv run --locked pre-commit install`. Les anciens hooks Claude de fin de tour et d’édition sont désactivés. `/verif-increment` s’appuie sur `scripts/verif.sh`.
 
+## Intégration continue
+
+Le workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) s’exécute sur les pull requests vers `main` et sur les poussées sur `main`. Il comporte trois jobs aux noms stables :
+
+- **Qualité** : `uv sync --locked`, puis `bash scripts/verif.sh complet`, sans Tesseract.
+- **Secrets** : Gitleaks 8.30.1, téléchargé et vérifié par SHA256 avant exécution, scanne les fichiers et l’historique complet avec valeurs masquées.
+- **Audit des dépendances** : pip-audit 2.10.1 examine le verrou exporté, sans réinstaller les dépendances.
+
+Sur GitHub Actions, la préparation de l’environnement, le téléchargement de Gitleaks et la consultation des avis de sécurité utilisent le réseau. Les contrôles Python locaux peuvent être rejoués hors ligne une fois les outils installés.
+
 ## État du projet
 
 Le projet est en phase de conception. Les outils et modèles du plan sont des candidats à évaluer. Les exemples partagés dans le dépôt seront fictifs. La licence du code de Mokanda reste à décider avant sa distribution.

@@ -1,6 +1,6 @@
 # SPEC-001 — Environnement Python et vérifications locales
 
-**Statut** — Proposition à valider. Le mainteneur autorise d’abord l’essai 4A, puis valide la version Python et le périmètre de l’outillage 4B sur la base des résultats.
+**Statut** — Essai 4A terminé. Python 3.12 retenu par le mainteneur. Outillage 4B relu et contrôles applicables rejoués sur le commit `2373a1a`.
 
 ## Objectif et périmètre
 
@@ -10,12 +10,15 @@ Les essais utilisent des pièces fictives sur **WSL2/Linux** comme première cib
 
 ## 4A — Essai de compatibilité
 
-Claude réalise l’essai dans un espace temporaire et propose une version Python. Le rapport, à joindre à la demande de fusion dès qu’elle existe, comporte une matrice avec les colonnes suivantes.
+L’essai a été réalisé sous WSL2/Linux x86_64 avec uv 0.13.6 et des pièces fictives, dans des environnements temporaires distincts. La préparation des dépendances a utilisé le réseau et un cache uv temporaire partagé. Codex a revérifié les verrous et rejoué le traitement dans un espace réseau isolé. Cette matrice peut être jointe à la demande de fusion.
 
 | Outil et version | Système et architecture | Python | Résolution des dépendances | Import ou démarrage | Traitement fictif | Conditions et écarts |
 | --- | --- | --- | --- | --- | --- | --- |
-| Docling | | | | | | |
-| Tesseract et langue testée | | Sans objet pour le binaire | Sans objet pour le binaire | | | |
+| Docling Office 2.158.0 | WSL2/Linux x86_64 | 3.12.3, Ubuntu | Réussie | Réussi | DOCX converti, texte attendu retrouvé hors ligne | Cible retenue pour 4B |
+| Docling Office 2.158.0 | WSL2/Linux x86_64 | 3.13.9, Conda | Réussie | Réussi | DOCX converti, texte attendu retrouvé hors ligne | Version de comparaison |
+| Tesseract 5.3.4, langue `fra` | WSL2/Linux x86_64 | Sans objet pour le binaire | Sans objet pour le binaire | Réussi, langue présente | Texte attendu reconnu sur une image hors ligne | Prérequis système pour le périmètre OCR |
+
+L’installation du paquet Docling complet a été interrompue après résolution de dépendances CUDA. L’essai bureautique a utilisé `docling-slim[format-office]`. La lecture PDF reste à essayer séparément. Python 3.12 a été choisi comme première cible parce que l’interpréteur est fourni par Ubuntu sur le poste testé et a réussi l’essai. |
 
 Pour chaque essai, préciser le résultat, la commande et le motif d’un échec ou d’une étape non exécutée. Relever les versions de Python et d’uv, l’état du cache et l’accès réseau utilisé. Commencer par ces deux outils. Toute autre bibliothèque essentielle au premier jalon est nommée dans le rapport avec son rôle.
 

@@ -1,0 +1,90 @@
+# Contrôles lancés sur chaque pull request vers main et à chaque poussée sur main.
+# Les noms de jobs (qualite, secrets, audit) sont stables : ils servent de contrôles requis.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Jetons en lecture seule pour tous les jobs.
+permissions:
+  contents: read
+
+jobs:
+  qualite:
+    name: Qualité
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # uv lit .python-version (Python 3.12) et installe l’interpréteur si besoin.
+      - name: Installer uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.6"
+
+      - name: Installer les dépendances verrouillées
+        run: uv sync --locked
+
+      # Sans --ocr, Tesseract n’est pas exigé : le contrôle reste non applicable.
+      - name: Lancer les contrôles complets
+        run: bash scripts/verif.sh complet
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-24.04
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Récupérer le dépôt et son historique
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # L’archive est téléchargée dans un répertoire neuf, vérifiée avant toute exécution.
+      - name: Télécharger Gitleaks et vérifier son SHA256
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          archive_dir="$RUNNER_TEMP/gitleaks-archive"
+          bin_dir="$RUNNER_TEMP/gitleaks-bin"
+          mkdir "$archive_dir" "$bin_dir"
+          curl --fail --location --silent --show-error \
+            --output "$archive_dir/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  $archive_dir/$archive" | sha256sum --check -
+          tar --extract --gzip --file "$archive_dir/$archive" --directory "$bin_dir" gitleaks
+
+      - name: Scanner les fichiers du dépôt
+        run: '"$RUNNER_TEMP/gitleaks-bin/gitleaks" dir --redact .'
+
+      - name: Scanner l’historique Git
+        run: '"$RUNNER_TEMP/gitleaks-bin/gitleaks" git --redact .'
+
+  audit:
+    name: Audit des dépendances
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.6"
+
+      # Le fichier est créé hors du dépôt, dans le répertoire temporaire du runner.
+      - name: Exporter le verrou vers un fichier temporaire
+        run: uv export --locked --all-groups --no-emit-project --output-file "$RUNNER_TEMP/requirements-audit.txt"
+
+      # Les dépendances résolues sont examinées telles quelles, sans être réinstallées.
+      - name: Auditer les dépendances résolues
+        run: uvx --from pip-audit==2.10.1 pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/requirements-audit.txt"
