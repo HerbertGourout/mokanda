@@ -47,6 +47,110 @@ Chaque contrôle affiche un état : **Réussi**, **En échec**, **Requis mais in
 
 **Avant commit.** `.pre-commit-config.yaml` déclare des hooks Ruff locaux qui appellent le Ruff verrouillé. Activation : `uv run --locked pre-commit install`. Les anciens hooks Claude de fin de tour et d’édition sont désactivés. `/verif-increment` s’appuie sur `scripts/verif.sh`.
 
+## Troubleshoot verification failures
+
+Use this section when `bash scripts/verif.sh` reports a failed check. The goal is to find the diagnostic, reproduce it locally and report the evidence a reviewer needs. Run the commands from the repository root, after `uv sync --locked`.
+
+### Read the result
+
+`scripts/verif.sh` prints one line per check, followed by a summary:
+
+```text
+[État] Nom du contrôle — détail
+```
+
+For a failed check, find:
+
+- the **diagnostic**: the indented output printed above the check line;
+- the **check name**: the text between `]` and `—`;
+- the **`Relancer` command**: the text after `Relancer :` in the detail. Run it alone to reproduce the failure.
+
+The exit status of the script is:
+
+| Exit status | Meaning |
+| --- | --- |
+| `0` | No check is `En échec` or `Requis mais inexécutable`. |
+| `1` | At least one check is `En échec` or `Requis mais inexécutable`. |
+| `2` | Usage error, for example an unknown option or `--ocr` with `rapide`. No check runs. |
+
+Each state has the following effect:
+
+| State | Meaning | Effect on exit status |
+| --- | --- | --- |
+| `Réussi` | The check passed. | None. |
+| `En échec` | The command ran and returned a non-zero code. | Exit status `1`. |
+| `Requis mais inexécutable` | A required check could not run: the tool is missing from `PATH`, OCR is required but Tesseract is missing or unusable, or no test was collected once tests are enabled. | Exit status `1`. |
+| `Reporté` | The check is deferred to a later milestone. | None. |
+| `Non applicable` | The check does not apply to the current scope, for example OCR without `--ocr`. | None. |
+
+### Example: Ruff F401 (fictional)
+
+A contributor adds a scratch file `scratch_example.py` at the repository root. It contains an import that is never used:
+
+```python
+import json  # unused
+
+
+def greet(name: str) -> str:
+    return f"Hello, {name}"
+```
+
+The full check fails on the lint step. The output is abbreviated here; the exact wording depends on the Ruff version:
+
+```console
+$ bash scripts/verif.sh complet
+    scratch_example.py:1:8: F401 [*] `json` imported but unused
+    Found 1 error.
+[En échec] Ruff lint — code 1. Relancer : uv run --locked ruff check .
+...
+Résultat : 1 contrôle(s) en échec ou inexécutable(s).
+$ echo $?
+1
+```
+
+The `Relancer` command is `uv run --locked ruff check .`. Run it alone to confirm the diagnostic, which is code `F401` (unused import):
+
+```console
+$ uv run --locked ruff check .
+scratch_example.py:1:8: F401 [*] `json` imported but unused
+```
+
+Correct the file by removing the unused import line, or delete the scratch file if it was only for the test. Then run the targeted command and the full check again:
+
+```console
+$ uv run --locked ruff check .
+All checks passed!
+$ bash scripts/verif.sh complet
+...
+Résultat : aucun échec.
+$ echo $?
+0
+```
+
+Keep scratch files out of Git. Ruff also lints untracked Python files, so delete the scratch file before you commit.
+
+### Report the evidence
+
+A report in a pull request or review comment has five fields:
+
+- **Révision**: the commit under test, as printed by the script (`Révision : …`);
+- **Commande**: the command that was run;
+- **Code de sortie**: the value of `echo $?` right after the command;
+- **Diagnostic**: the relevant output line or lines;
+- **Après correction**: the command that was rerun and its exit status.
+
+Use the example above as a model:
+
+```text
+Révision : 0123456789abcdef0123456789abcdef01234567 (copie modifiée)
+Commande : bash scripts/verif.sh complet
+Code de sortie : 1
+Diagnostic : scratch_example.py:1:8: F401 `json` imported but unused
+Après correction : bash scripts/verif.sh complet, code de sortie 0
+```
+
+Before you post a report, remove absolute paths, private documents, personal data, tokens and environment values from the output.
+
 ## Intégration continue
 
 Le workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) s’exécute sur les pull requests vers `main` et sur les poussées sur `main`. Il comporte trois jobs aux noms stables :
